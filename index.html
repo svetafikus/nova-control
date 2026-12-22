@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOVA Control — Центр разработки</title>
+<meta name="description" content="Панель управления разработкой оригинального Roblox Battle Royale">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brandmark"><span></span><span></span><span></span></div><div><strong>NOVA<span> CONTROL</span></strong><small>DEV WORKSPACE</small></div></div>
+ <div class="project"><div class="project-icon">N</div><div><b>Battle Royale</b><small>Roblox Studio</small></div><span class="project-chevron">⌄</span></div>
+ <nav id="nav"></nav>
+ <div class="side-bottom"><span class="local-dot"></span><div><b>Локальное сохранение</b><small id="saveStatus">Всё сохранено</small></div></div>
+</aside>
+<div class="main">
+<header class="topbar"><button class="iconbtn mobile" id="menuToggle" aria-label="Меню">☰</button><div class="crumb"><span>Рабочее пространство</span><span class="slash">/</span><b id="crumb">Обзор</b></div><div class="top-actions"><button class="topbtn" id="exportBtn"><span>↓</span> Экспорт</button><button class="topbtn" id="importBtn"><span>↑</span> Импорт</button><input id="importFile" type="file" accept=".json,application/json" hidden><div class="avatar" title="Владелец проекта">N</div></div></header>
+<main id="content"></main>
+<footer> N O V A &nbsp; / &nbsp; DEV WORKSPACE <span>Локальный прототип · данные не передаются в Roblox</span></footer>
+</div>
+</div>
+<dialog id="modal"><form id="modalForm"><div class="modal-head"><h2 id="modalTitle"></h2><button type="button" class="iconbtn" id="modalClose" aria-label="Закрыть">×</button></div><div id="modalBody"></div><div class="modal-foot"><button type="button" class="secondary" id="cancelModal">Отмена</button><button class="primary" type="submit">Сохранить</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
