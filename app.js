@@ -85,7 +85,7 @@ async function request(path,data){
 }
 function gate(){
  return `<section class="gateway"><div class="entry"><div class="kicker">NOVA ROYALE　 /　 CONTROL</div><h1>Вход в панель</h1>
- <p>Открой <b>Control</b> в лобби под аккаунтом владельца. Нажми «Код для сайта» и введи код в течение двух минут.</p>
+ <p>Зайди в игру под владельцем. В разделе <b>Control</b> нажми «Получить код» и подтверди его на закрытой странице NOVA. Затем нажми «Код для сайта» и введи сюда 14 символов в течение двух минут. Для предыдущей сборки подтверди на закрытой странице сам 14-значный код.</p>
  <form id="login"><label for="pair">Одноразовый код</label><input id="pair" name="pair" inputmode="text" autocomplete="one-time-code" spellcheck="false" maxlength="20" required placeholder="XXXXXXX XXXXXXX">
  <button class="primary" type="submit">Войти в NOVA Control</button><div id="authError" role="alert"></div></form>
  <a href="https://www.roblox.com/games/134971335277469/" target="_blank" rel="noopener noreferrer">Открыть игру в Roblox</a></div>
@@ -124,7 +124,7 @@ function drawMap(){
  const r=room();if(!r)return
  const place=v=>size*(.5+v/r.config.span)
  if(page==='map')r.config.sites.forEach((s,i)=>dot(place(s[1]),place(s[2]),24,'#c6ffe0',i+1))
- else if(page==='loot')r.chests.forEach(s=>dot(place(s[1]),place(s[2]),7,s[3]?'#30394a':'#ffc443'))
+ else if(page==='loot')r.chests.forEach(s=>dot(place(s[1]),place(s[2]),7,s[3]?'#30394a':s[4]?'#c793ff':'#ffc443'))
  else if(r.phase==='round'){
   const z=r.storm
   g.beginPath();g.arc(place(z.x),place(z.z),size*z.radius/r.config.span,0,Math.PI*2);g.lineWidth=5;g.strokeStyle='#da96ff';g.stroke()
@@ -143,8 +143,10 @@ function watchPage(){
  table(['Зритель в игре','Следит за'],r.players.filter(p=>p.watch).map(p=>[esc(p.name),esc(r.fighters.find(a=>a.key===p.watch)?.name||'—')])) )+'</div>'
 }
 function reportsPage(){
+ const drills=view.activity.filter(e=>e.kind==='moderation'&&e.training===true)
+ const training=drills.length?panel('Тренировка NOS · боты',table(['Время','Бот','Сценарий'],drills.map(e=>[esc(when(e.at)),esc(e.name),esc(e.item)]))):''
  const controls=`<select aria-label="Статус" id="filter"><option value="">Все статусы</option>${['open','review','resolved','dismissed'].map(x=>`<option value="${x}" ${filter===x?'selected':''}>${status[x]}</option>`).join('')}</select>`
- return head('reports','Статус проверки виден в игровом журнале. Жалоба сама по себе не приводит к бану.',controls)+panel('Обращения',table(['Дата','От кого','Игрок','Причина','Статус',''],view.reports.filter(r=>!filter||filter===r.status).map(r=>[esc(when(r.at)),esc(r.from),esc(r.to)+' · '+r.target,esc(['','Автоприцел','Вращение','Телепортация','Другое'][r.code]),badge(status[r.status],r.status==='open'?'yellow':'blue'),btn('Проверить','review','data-id="'+esc(r.id)+'"','tiny')])))
+ return head('reports','Статус проверки виден в игровом журнале. Жалоба сама по себе не приводит к бану.',controls)+panel('Обращения',table(['Дата','От кого','Игрок','Причина','Статус',''],view.reports.filter(r=>!filter||filter===r.status).map(r=>[esc(when(r.at)),esc(r.from),esc(r.to)+' · '+r.target,esc(r.from==='NOS'&&r.item?r.item:['','Автоприцел','Вращение','Телепортация','Другое'][r.code]),badge(status[r.status],r.status==='open'?'yellow':'blue'),btn('Проверить','review','data-id="'+esc(r.id)+'"','tiny')])))+training
 }
 function log(types){
  return panel('События',table(['Время','Игрок','Событие','Детали','V-Bucks','XP'],view.activity.filter(e=>types.includes(e.kind)).map(e=>[esc(when(e.at)),esc(e.name||'—'),esc(kinds[e.kind]),esc(e.kind==='result'?'Место '+e.rank+' · '+e.kills+' выб.':(currency[e.item]||e.item||'—')+(e.box?' · '+e.box:'')),esc(e.cash??'—'),esc(e.xp??'—')])))
@@ -165,10 +167,10 @@ function live(){
  if(!r)return h+none()+(page==='economy'?ledger()+log(['wallet','result','grant','claim','purchase']):'')
  const cfg=r.config
  if(page==='map')return h+'<div class="grid-even">'+panel('Остров',mapBlock(r))+panel('Точки высадки',table(['№','Район','X','Z'],cfg.sites.map((s,i)=>[i+1,esc(s[0]),s[1],s[2]])))+'</div>'
- if(page==='weapons')return h+panel('Серверный баланс',table(['Оружие','Урон','Магазин','Перезарядка, с','Дальность','Интервал, с'],cfg.guns.map(g=>[esc(g[0]),g[1],g[3],g[4],g[5],g[2]])))
+ if(page==='weapons')return h+panel('Серверный баланс',table(['Оружие','Редкость','Урон','Магазин','Перезарядка, с','Дальность','Интервал, с'],cfg.guns.map((g,i)=>[esc(g[0]),esc(cfg.rarity?.[cfg.tier?.[i]-1]?.[0]||'—'),g[1],g[3],g[4],g[5],g[2]])))
  if(page==='loot'){
    const opened=r.chests.filter(s=>s[3]).length
-   return h+'<div class="grid-even">'+panel('Осталось '+(r.chests.length-opened)+' из '+r.chests.length,mapBlock(r),'','Жёлтые метки показывают доступные ящики.')+panel('Оружие в сундуках',table(['Оружие','Вероятность'],cfg.loot.map((p,i)=>[esc(cfg.guns[i+1][0]),p+'%']))+`<p>Материалы за открытие · +${cfg.materials}</p>`)+'</div>'+log(['chest'])
+   return h+'<div class="grid-even">'+panel('Осталось '+(r.chests.length-opened)+' из '+r.chests.length,mapBlock(r),'','Жёлтые метки показывают обычные сундуки, фиолетовые — редкие.')+panel('Оружие в сундуках',table(['Оружие','Обычный','Редкий'],cfg.loot.map((p,i)=>[esc(cfg.guns[i+1][0]),p+'%',cfg.rareLoot?cfg.rareLoot[i]+'%':'—']))+`<p>Материалы за открытие · +${cfg.materials}</p>`)+'</div>'+log(['chest'])
  }
  if(page==='pass'){
     const p=r.players.find(x=>x.uid===selectedPlayer)||r.players[0],owned=rows(p?.claims)
